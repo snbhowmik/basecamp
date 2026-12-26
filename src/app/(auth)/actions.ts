@@ -50,11 +50,13 @@ export async function loginAction(_: FormState, data: FormData): Promise<FormSta
   const failures = await orm.AuditLog.where((a) => and(a.action.eq("auth.login_failed"), a.entityId.eq(id), a.at.gt(since))).select("id").limit(11).all();
   if (failures.length > 10) return { error: "Too many failed attempts. Wait 15 minutes, or reset your password." };
 
-  const user = mode === "email" ? await orm.User.where({ email: id }).first() : await orm.User.where({ username: id }).first();
+  // an email typed into the username box still finds its account
+  const byEmail = mode === "email" || id.includes("@");
+  const user = byEmail ? await orm.User.where({ email: id }).first() : await orm.User.where({ username: id }).first();
   const ok = user && user.status === "ACTIVE" && (await verifyPassword(password, user.passwordHash));
   if (!ok) {
     await audit(orm, { actorId: user?.id ?? null, action: "auth.login_failed", entityType: "auth", entityId: id });
-    return { error: mode === "email" ? "That email and password don't match." : "That username and password don't match." };
+    return { error: byEmail ? "That email and password don't match." : "That username and password don't match." };
   }
   const twoFactor = !!user.totpEnabledAt && !!user.totpSecret;
   await db.transaction(async (tx) => {

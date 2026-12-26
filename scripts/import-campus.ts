@@ -62,10 +62,11 @@ const [faculties, schools, divisions] = await Promise.all([read<Site[]>("institu
 const staffFiles = (await readdir(path.join(dir, "fac"))).filter((f) => f.endsWith(".json"));
 const people = (await Promise.all(staffFiles.map((f) => read<Person[]>(path.join("fac", f))))).flat().filter((p) => !p.hidden);
 
-// structure: SRMTRICHY > faculties > schools (or departments) > divisions
+// structure: SRMTRICHY > FET > schools (or departments) > divisions
 const root = await unit(null, "INSTITUTION", "SRM Institute of Science and Technology, Tiruchirappalli", "SRMTRICHY");
 const byWebsiteId = new Map<string, { id: string; path: string }>();
-for (const f of faculties) byWebsiteId.set(f._id, await unit(root, "FACULTY", clean(f.name), FACULTY_CODES[f.slug] ?? f.slug.toUpperCase().slice(0, 32)));
+// only Engineering and Technology for now; the other faculties come later
+for (const f of faculties.filter((f) => FACULTY_CODES[f.slug] === "FET")) byWebsiteId.set(f._id, await unit(root, "FACULTY", clean(f.name), FACULTY_CODES[f.slug] ?? f.slug.toUpperCase().slice(0, 32)));
 for (const s of schools) {
   const parent = byWebsiteId.get(s.institutionId ?? "");
   if (!parent) { console.warn(`skipped ${s.name}: its faculty isn't listed`); continue; }

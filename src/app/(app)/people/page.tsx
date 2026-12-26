@@ -7,23 +7,24 @@ import { Button } from "@/components/ui/button";
 import { searchPeople } from "@/lib/people";
 import { db } from "@/lib/db";
 import { allUnits, unitDisplayById, unitMap } from "@/lib/org";
+import { PeopleTree } from "@/components/app/people-tree";
 
 export const metadata = { title: "People" };
 
-export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string; unit?: string }> }) {
   const viewer = await requireViewer();
   if (!can(viewer, "core.people.view")) return <Lost kind="denied" what="the people directory" />;
-  const q = (await searchParams).q ?? "";
-  const people = await searchPeople(q);
-  const units = unitMap(await allUnits(db.orm.public));
+  const { q = "", unit } = await searchParams;
+  const people = q ? await searchPeople(q) : [];
+  const units = q ? unitMap(await allUnits(db.orm.public)) : new Map();
   return (
     <>
-      <PageHeader title="People" lead="Search by register number, FET ID, username or name." />
+      <PageHeader title="People" lead="Everyone by school, department, programme and batch. Search by register number, FET ID, username or name." />
       <form className="mb-4 flex max-w-xl gap-2" role="search">
         <Input name="q" defaultValue={q} placeholder="RA2411030050042, FET123, ab1234 or a name" aria-label="Search people" className="h-11" />
         <Button type="submit">Search</Button>
       </form>
-      {people.length ? (
+      {!q ? <PeopleTree base="/people" profileBase="/people" unitId={unit} /> : people.length ? (
         <Table head={["Name", "ID", "Unit", "Account"]}>
           {people.map((p) => (
             <tr key={p.id}>

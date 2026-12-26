@@ -47,12 +47,15 @@ export async function PeopleTree({ base, profileBase, unitId: raw }: { base: str
     const studentCount = studentsIn.get(n.id) ?? 0;
     return (
       <li key={n.id}>
-        <details open={n.depth < 2 || onPath(n)} className="group">
-          <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-2 rounded-md px-2 py-1.5 hover:bg-muted">
-            <span aria-hidden className="inline-block w-3 text-muted-foreground transition-transform group-open:rotate-90">›</span>
-            <span className="font-semibold">{unitDisplay(n)}</span>
-            <span className="text-xs text-muted-foreground uppercase">{KIND_LABEL[n.kind]}</span>
-            <span className="text-sm text-muted-foreground">{count === 1 ? "1 person" : `${count} people`}</span>
+        <details open={n.depth < 2 || onPath(n)}>
+          <summary className="flex cursor-pointer list-none items-baseline gap-2 rounded-md px-2 py-1.5 hover:bg-muted">
+            {/* only this unit's own open state turns its arrow, not an open ancestor's */}
+            <span aria-hidden className="inline-block w-3 shrink-0 text-muted-foreground transition-transform [details[open]>summary>&]:rotate-90">›</span>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold">{unitDisplay(n)}</span>
+              <span className="text-xs text-muted-foreground uppercase">{KIND_LABEL[n.kind]}</span>
+              <span className="text-sm text-muted-foreground">{count === 1 ? "1 person" : `${count} people`}</span>
+            </span>
           </summary>
           <div className="ml-3 border-l pl-4">
             {here.length > 0 && <ul aria-label={`Staff in ${n.name}`}>{here.map(person)}</ul>}

@@ -1,0 +1,169 @@
+[
+  {
+    "id": "dropCheckConstraint.org_units.org_units_kind_check_f9f19312",
+    "label": "Drop check constraint \"org_units_kind_check_f9f19312\" on \"org_units\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "org_units_kind_check_f9f19312",
+        "table": "org_units"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"org_units_kind_check_f9f19312\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "org_units_kind_check_f9f19312",
+          "public",
+          "\"public\".\"org_units\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"org_units_kind_check_f9f19312\" on \"org_units\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"org_units_kind_check_f9f19312\"",
+        "sql": "ALTER TABLE \"public\".\"org_units\" DROP CONSTRAINT \"org_units_kind_check_f9f19312\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"org_units_kind_check_f9f19312\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "org_units_kind_check_f9f19312",
+          "public",
+          "\"public\".\"org_units\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"org_units_kind_check_f9f19312\" on \"org_units\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.roles.is_active",
+    "label": "Add column \"is_active\" to \"roles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "is_active",
+        "table": "roles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"is_active\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "roles",
+          "is_active"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"is_active\" on \"roles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"is_active\"",
+        "sql": "ALTER TABLE \"public\".\"roles\" ADD COLUMN \"is_active\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"is_active\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "roles",
+          "is_active"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"is_active\" on \"roles\""
+        }
+      },
+      {
+        "description": "verify column \"is_active\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "roles",
+          "is_active",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"is_active\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "roles",
+          "is_active",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.org_units.org_units_kind_check_74ee8246",
+    "label": "Add check constraint \"org_units_kind_check_74ee8246\" on \"org_units\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "org_units_kind_check_74ee8246",
+        "table": "org_units"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"org_units_kind_check_74ee8246\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "org_units_kind_check_74ee8246",
+          "public",
+          "\"public\".\"org_units\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"org_units_kind_check_74ee8246\" on \"org_units\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"org_units_kind_check_74ee8246\"",
+        "sql": "ALTER TABLE \"public\".\"org_units\" ADD CONSTRAINT \"org_units_kind_check_74ee8246\" CHECK (\"kind\" IN ('INSTITUTION', 'FACULTY', 'SCHOOL', 'DEPARTMENT', 'PROGRAMME', 'BATCH', 'SECTION', 'CLUB', 'STUDENT_BODY', 'OFFICE'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"org_units_kind_check_74ee8246\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "org_units_kind_check_74ee8246",
+          "public",
+          "\"public\".\"org_units\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

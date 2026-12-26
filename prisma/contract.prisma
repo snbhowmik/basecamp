@@ -1,0 +1,428 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+enum OrgKind {
+  INSTITUTION
+  FACULTY
+  SCHOOL
+  DEPARTMENT
+  PROGRAMME
+  BATCH
+  SECTION
+  CLUB
+  /// student council, cultural committee and the like
+  STUDENT_BODY
+  OFFICE
+}
+
+enum UserKind {
+  STUDENT
+  STAFF
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum OtpPurpose {
+  REGISTER
+  RESET
+}
+
+enum CategoryKind {
+  /// needs decisions along its workflow
+  DECISION
+  /// only recorded, reviewed by nobody before it counts (achievements, certificates)
+  LOG
+}
+
+enum Classification {
+  TECH
+  NON_TECH
+  OTHER
+}
+
+enum Participation {
+  APPROVE
+  NOTIFY
+}
+
+enum RequestStatus {
+  PENDING
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  LOGGED
+}
+
+enum StepStatus {
+  WAITING
+  PENDING
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+  NOTIFIED
+  CANCELLED
+}
+
+enum MailStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+enum EventVisibility {
+  PUBLIC
+  INTERNAL
+}
+
+/// Institution, schools, departments, programmes, batches and sections, in one tree.
+model OrgUnit {
+  id          Uuid      @id @onCreate(uuid(7))
+  parentId    Uuid?     @map("parent_id")
+  parent      OrgUnit?  @relation("tree", fields: [parentId], references: [id])
+  children    OrgUnit[] @relation("tree")
+  kind        OrgKind
+  name        String
+  code        String
+  /// "/<root id>/<child id>/.../<own id>/", so a subtree is a prefix match
+  path        String    @unique
+  /// batches only
+  startYear   Int?      @map("start_year")
+  endYear     Int?      @map("end_year")
+  /// batches only: every register number in the batch starts with this, e.g. RA2411030050
+  regNoPrefix String?   @map("reg_no_prefix")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  members     User[]
+  assignments RoleAssignment[]
+
+  @@unique([parentId, code])
+  @@map("org_units")
+}
+
+model User {
+  id           Uuid       @id @onCreate(uuid(7))
+  /// SRM username, e.g. ab1234 for ab1234@srmist.edu.in. Null for staff without an SRM address.
+  username     String?    @unique
+  email        String     @unique
+  name         String
+  kind         UserKind
+  status       UserStatus @default(ACTIVE)
+  passwordHash String?    @map("password_hash")
+  /// sees and changes everything, holds no place in any workflow
+  isSuperAdmin Boolean    @default(false) @map("is_super_admin")
+  /// students: their section or batch; staff: their department
+  orgUnitId    Uuid?      @map("org_unit_id")
+  orgUnit      OrgUnit?   @relation(fields: [orgUnitId], references: [id])
+  regNo        String?    @unique @map("reg_no")
+  fetId        String?    @unique @map("fet_id")
+  designation  String?
+  createdAt    DateTime   @default(now()) @map("created_at")
+  lastLoginAt  DateTime?  @map("last_login_at")
+  /// authenticator app secret, AES-GCM encrypted with AUTH_SECRET
+  totpSecret       String?   @map("totp_secret")
+  totpEnabledAt    DateTime? @map("totp_enabled_at")
+  /// last 30-second step a code was accepted for; codes at or before it are refused, so each works once
+  totpLastStep     Int?      @map("totp_last_step")
+  /// sha256 of each unused recovery code
+  recoveryCodes    Json(storage: jsonb)? @map("recovery_codes")
+  /// students: hundredths, e.g. 856 = 8.56
+  cgpaX100         Int?      @map("cgpa_x100")
+  cgpaProofId      Uuid?     @map("cgpa_proof_id")
+  cgpaUpdatedAt    DateTime? @map("cgpa_updated_at")
+  cgpaVerifiedById Uuid?     @map("cgpa_verified_by_id")
+  cgpaVerifiedAt   DateTime? @map("cgpa_verified_at")
+  sessions     Session[]
+  assignments  RoleAssignment[]
+  requests     Request[]
+
+  @@map("users")
+}
+
+model Session {
+  /// sha256 of the cookie token
+  id                 Uuid      @id @onCreate(uuid(7))
+  tokenHash          String    @unique @map("token_hash")
+  userId             Uuid      @map("user_id")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actingAssignmentId Uuid?     @map("acting_assignment_id")
+  /// password accepted, two-factor code still owed; not signed in yet
+  pendingTwoFactor   Boolean   @default(false) @map("pending_two_factor")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  expiresAt          DateTime  @map("expires_at")
+  ip                 String?
+  userAgent          String?   @map("user_agent")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model OtpCode {
+  id         Uuid       @id @onCreate(uuid(7))
+  email      String
+  purpose    OtpPurpose
+  codeHash   String     @map("code_hash")
+  /// registration details held until the code is confirmed
+  payload    Json(storage: jsonb)?
+  attempts   Int        @default(0)
+  expiresAt  DateTime   @map("expires_at")
+  consumedAt DateTime?  @map("consumed_at")
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  @@index([email, purpose])
+  @@map("otp_codes")
+}
+
+model Invite {
+  id          Uuid      @id @onCreate(uuid(7))
+  tokenHash   String    @unique @map("token_hash")
+  email       String
+  name        String
+  fetId       String?   @map("fet_id")
+  designation String?
+  orgUnitId   Uuid?     @map("org_unit_id")
+  /// role granted on acceptance, scoped to scopeUnitId (null = whole campus)
+  roleId      Uuid?     @map("role_id")
+  scopeUnitId Uuid?     @map("scope_unit_id")
+  invitedById Uuid?     @map("invited_by_id")
+  expiresAt   DateTime  @map("expires_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  revokedAt   DateTime? @map("revoked_at")
+  emailedAt   DateTime? @map("emailed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([email])
+  @@map("invites")
+}
+
+model Role {
+  id          Uuid             @id @onCreate(uuid(7))
+  name        String           @unique
+  description String           @default("")
+  /// switched off: holders keep the assignment but it grants nothing and routes nothing
+  isActive    Boolean          @default(true) @map("is_active")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  permissions RolePermission[]
+  assignments RoleAssignment[]
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId     Uuid   @map("role_id")
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  /// "<module>.<resource>.<action>", declared in src/lib/permissions.ts
+  permission String
+
+  @@id([roleId, permission])
+  @@map("role_permissions")
+}
+
+/// A person holds a role over part of the tree, for a period.
+model RoleAssignment {
+  id          Uuid      @id @onCreate(uuid(7))
+  userId      Uuid      @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId      Uuid      @map("role_id")
+  role        Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  /// null: the whole campus
+  orgUnitId   Uuid?     @map("org_unit_id")
+  orgUnit     OrgUnit?  @relation(fields: [orgUnitId], references: [id])
+  validFrom   DateTime  @default(now()) @map("valid_from")
+  validUntil  DateTime? @map("valid_until")
+  createdById Uuid?     @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([roleId, orgUnitId])
+  @@map("role_assignments")
+}
+
+model RequestCategory {
+  id             Uuid              @id @onCreate(uuid(7))
+  parentId       Uuid?             @map("parent_id")
+  parent         RequestCategory?  @relation("categoryTree", fields: [parentId], references: [id])
+  children       RequestCategory[] @relation("categoryTree")
+  name           String
+  description    String            @default("")
+  kind           CategoryKind      @default(DECISION)
+  classification Classification    @default(OTHER)
+  /// asks for a from and to date (OD days)
+  needsDates     Boolean           @default(false) @map("needs_dates")
+  /// extra form fields: [{ key, label, type, required, options? }]
+  fields         Json(storage: jsonb) @default(sql`'[]'::jsonb`)
+  /// who may file it; empty means every student
+  isActive       Boolean           @default(true) @map("is_active")
+  sortOrder      Int               @default(0) @map("sort_order")
+  /// days to keep attached files after the request is rejected or withdrawn
+  filesDaysDeclined Int            @default(3) @map("files_days_declined")
+  /// days to keep them after approval, counted from the last OD day when the type has dates; null keeps them for good (certificates)
+  filesDaysApproved Int?           @default(7) @map("files_days_approved")
+  steps          WorkflowStep[]
+  requests       Request[]
+
+  @@map("request_categories")
+}
+
+/// One stop on a category's route. The person is found when the request reaches it:
+/// the holder of roleId on the nearest org unit above the applicant.
+model WorkflowStep {
+  id            Uuid            @id @onCreate(uuid(7))
+  categoryId    Uuid            @map("category_id")
+  category      RequestCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  position      Int
+  roleId        Uuid            @map("role_id")
+  participation Participation   @default(APPROVE)
+
+  @@unique([categoryId, position])
+  @@map("workflow_steps")
+}
+
+model Request {
+  id           Uuid             @id @onCreate(uuid(7))
+  number       Int              @unique @default(autoincrement())
+  categoryId   Uuid             @map("category_id")
+  category     RequestCategory  @relation(fields: [categoryId], references: [id])
+  applicantId  Uuid             @map("applicant_id")
+  applicant    User             @relation(fields: [applicantId], references: [id])
+  /// the applicant's org unit path when filed, for scoped viewing
+  unitPath     String           @map("unit_path")
+  title        String
+  details      String           @default("")
+  fields       Json(storage: jsonb) @default(sql`'{}'::jsonb`)
+  fromDate     Date?            @map("from_date")
+  toDate       Date?            @map("to_date")
+  status       RequestStatus    @default(PENDING)
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @default(now()) @map("updated_at")
+  closedAt     DateTime?        @map("closed_at")
+  steps        RequestStep[]
+  events       RequestEvent[]
+  attachments  Attachment[]
+
+  @@index([applicantId, createdAt])
+  @@index([status, createdAt])
+  @@map("requests")
+}
+
+model RequestStep {
+  id             Uuid          @id @onCreate(uuid(7))
+  requestId      Uuid          @map("request_id")
+  request        Request       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  position       Int
+  roleId         Uuid?         @map("role_id")
+  /// set when the step is reached: the org unit whose role holder acts
+  unitId         Uuid?         @map("unit_id")
+  /// set instead of role + unit when the request was forwarded to one person
+  userId         Uuid?         @map("user_id")
+  participation  Participation
+  status         StepStatus    @default(WAITING)
+  actedById      Uuid?         @map("acted_by_id")
+  /// which of the actor's role assignments they acted under
+  actedAsId      Uuid?         @map("acted_as_id")
+  actedAt        DateTime?     @map("acted_at")
+  note           String?
+
+  @@unique([requestId, position])
+  @@index([status, roleId, unitId])
+  @@index([status, userId])
+  @@map("request_steps")
+}
+
+model RequestEvent {
+  id         Uuid            @id @onCreate(uuid(7))
+  requestId  Uuid            @map("request_id")
+  request    Request         @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actorId    Uuid?           @map("actor_id")
+  actedAsId  Uuid?           @map("acted_as_id")
+  /// submitted, approved, rejected, changes_requested, resubmitted, forwarded, notified, withdrawn, comment
+  type       String
+  note       String          @default("")
+  visibility EventVisibility @default(PUBLIC)
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  @@index([requestId, createdAt])
+  @@map("request_events")
+}
+
+/// Every change anyone makes. Append-only (database trigger).
+model AuditLog {
+  id         Uuid      @id @onCreate(uuid(7))
+  at         DateTime  @default(now())
+  actorId    Uuid?     @map("actor_id")
+  actedAsId  Uuid?     @map("acted_as_id")
+  action     String
+  entityType String    @map("entity_type")
+  entityId   String?   @map("entity_id")
+  detail     Json(storage: jsonb)?
+  ip         String?
+
+  @@index([at])
+  @@index([entityType, entityId])
+  @@index([actorId, at])
+  @@map("audit_logs")
+}
+
+model Setting {
+  key   String @id
+  value Json(storage: jsonb)
+
+  @@map("settings")
+}
+
+/// An uploaded file: evidence on a request, or a student's CGPA proof. Bytes live under UPLOAD_DIR/<id>.
+model Attachment {
+  id           Uuid      @id @onCreate(uuid(7))
+  requestId    Uuid?     @map("request_id")
+  request      Request?  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  /// whose file it is: the applicant, or the student for a CGPA proof
+  ownerId      Uuid      @map("owner_id")
+  uploadedById Uuid      @map("uploaded_by_id")
+  name         String
+  mime         String
+  size         Int
+  sha256       String
+  createdAt    DateTime  @default(now()) @map("created_at")
+  /// the bytes were removed (retention); the row stays as a record
+  deletedAt    DateTime? @map("deleted_at")
+
+  @@index([requestId])
+  @@map("attachments")
+}
+
+/// While open, students under orgUnitId (null = everyone) may enter their own CGPA.
+model CgpaWindow {
+  id          Uuid     @id @onCreate(uuid(7))
+  label       String
+  opensAt     DateTime @map("opens_at")
+  closesAt    DateTime @map("closes_at")
+  orgUnitId   Uuid?    @map("org_unit_id")
+  createdById Uuid?    @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("cgpa_windows")
+}
+
+/// Outgoing mail. Sent by the worker in src/instrumentation.ts, retried with backoff.
+model MailJob {
+  id        Uuid       @id @onCreate(uuid(7))
+  to        String
+  subject   String
+  text      String
+  status    MailStatus @default(PENDING)
+  attempts  Int        @default(0)
+  runAfter  DateTime   @default(now()) @map("run_after")
+  lastError String?    @map("last_error")
+  createdAt DateTime   @default(now()) @map("created_at")
+  sentAt    DateTime?  @map("sent_at")
+
+  @@index([status, runAfter])
+  @@map("mail_jobs")
+}

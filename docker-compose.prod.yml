@@ -1,0 +1,50 @@
+# Production on one host: Postgres and the app. Settings come from .env beside this file (see .env.example).
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml run --rm tools npx prisma db migrate
+name: basecamp
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: basecamp
+      POSTGRES_USER: basecamp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U basecamp']
+      interval: 3s
+      retries: 20
+    mem_limit: 1g
+
+  app:
+    build: { context: ., target: app }
+    image: basecamp:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://basecamp:${POSTGRES_PASSWORD}@db:5432/basecamp
+    # BIND is the address the front proxy reaches, e.g. 172.22.1.1:8080 for mailcow's nginx
+    ports:
+      - '${BIND:-127.0.0.1:8080}:3000'
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 1g
+
+  # one-off jobs only: migrations, the campus import
+  tools:
+    build: { context: ., target: tools }
+    image: basecamp-tools:latest
+    profiles: [tools]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://basecamp:${POSTGRES_PASSWORD}@db:5432/basecamp
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  db_data:
+  uploads:

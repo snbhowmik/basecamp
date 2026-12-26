@@ -1,0 +1,940 @@
+[
+  {
+    "id": "table.attachments",
+    "label": "Create table \"attachments\"",
+    "summary": "Creates table \"attachments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"attachments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attachments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"attachments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"attachments\"",
+        "sql": "CREATE TABLE \"public\".\"attachments\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"deleted_at\" timestamptz(3),\n  \"id\" uuid NOT NULL,\n  \"mime\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"owner_id\" uuid NOT NULL,\n  \"request_id\" uuid,\n  \"sha256\" text NOT NULL,\n  \"size\" int4 NOT NULL,\n  \"uploaded_by_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"attachments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"attachments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"attachments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.cgpa_windows",
+    "label": "Create table \"cgpa_windows\"",
+    "summary": "Creates table \"cgpa_windows\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "cgpa_windows"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cgpa_windows\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cgpa_windows\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cgpa_windows\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cgpa_windows\"",
+        "sql": "CREATE TABLE \"public\".\"cgpa_windows\" (\n  \"closes_at\" timestamptz(3) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"created_by_id\" uuid,\n  \"id\" uuid NOT NULL,\n  \"label\" text NOT NULL,\n  \"opens_at\" timestamptz(3) NOT NULL,\n  \"org_unit_id\" uuid,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cgpa_windows\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"cgpa_windows\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cgpa_windows\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.mail_jobs",
+    "label": "Create table \"mail_jobs\"",
+    "summary": "Creates table \"mail_jobs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "mail_jobs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"mail_jobs\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mail_jobs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"mail_jobs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"mail_jobs\"",
+        "sql": "CREATE TABLE \"public\".\"mail_jobs\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"last_error\" text,\n  \"run_after\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"sent_at\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"subject\" text NOT NULL,\n  \"text\" text NOT NULL,\n  \"to\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"mail_jobs_status_check_66feda27\" CHECK (\"status\" IN ('PENDING', 'SENDING', 'SENT', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"mail_jobs\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"mail_jobs\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"mail_jobs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.request_categories.keep_files",
+    "label": "Add column \"keep_files\" to \"request_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keep_files",
+        "table": "request_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keep_files\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "keep_files"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"keep_files\" on \"request_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"keep_files\"",
+        "sql": "ALTER TABLE \"public\".\"request_categories\" ADD COLUMN \"keep_files\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keep_files\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "keep_files"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keep_files\" on \"request_categories\""
+        }
+      },
+      {
+        "description": "verify column \"keep_files\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "keep_files",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"keep_files\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "keep_files",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.sessions.pending_two_factor",
+    "label": "Add column \"pending_two_factor\" to \"sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pending_two_factor",
+        "table": "sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pending_two_factor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "pending_two_factor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"pending_two_factor\" on \"sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pending_two_factor\"",
+        "sql": "ALTER TABLE \"public\".\"sessions\" ADD COLUMN \"pending_two_factor\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pending_two_factor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "pending_two_factor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"pending_two_factor\" on \"sessions\""
+        }
+      },
+      {
+        "description": "verify column \"pending_two_factor\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "pending_two_factor",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"pending_two_factor\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "pending_two_factor",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.cgpa_proof_id",
+    "label": "Add column \"cgpa_proof_id\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cgpa_proof_id",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cgpa_proof_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_proof_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cgpa_proof_id\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cgpa_proof_id\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"cgpa_proof_id\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cgpa_proof_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_proof_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cgpa_proof_id\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"cgpa_proof_id\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_proof_id",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.cgpa_updated_at",
+    "label": "Add column \"cgpa_updated_at\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cgpa_updated_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cgpa_updated_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cgpa_updated_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cgpa_updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"cgpa_updated_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cgpa_updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cgpa_updated_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"cgpa_updated_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_updated_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.cgpa_verified_at",
+    "label": "Add column \"cgpa_verified_at\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cgpa_verified_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cgpa_verified_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_verified_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cgpa_verified_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cgpa_verified_at\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"cgpa_verified_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cgpa_verified_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_verified_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cgpa_verified_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"cgpa_verified_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_verified_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.cgpa_verified_by_id",
+    "label": "Add column \"cgpa_verified_by_id\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cgpa_verified_by_id",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cgpa_verified_by_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_verified_by_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cgpa_verified_by_id\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cgpa_verified_by_id\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"cgpa_verified_by_id\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cgpa_verified_by_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_verified_by_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cgpa_verified_by_id\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"cgpa_verified_by_id\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_verified_by_id",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.cgpa_x100",
+    "label": "Add column \"cgpa_x100\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cgpa_x100",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cgpa_x100\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_x100"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cgpa_x100\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cgpa_x100\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"cgpa_x100\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cgpa_x100\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_x100"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cgpa_x100\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"cgpa_x100\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "cgpa_x100",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.recovery_codes",
+    "label": "Add column \"recovery_codes\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "recovery_codes",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"recovery_codes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "recovery_codes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"recovery_codes\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"recovery_codes\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"recovery_codes\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"recovery_codes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "recovery_codes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"recovery_codes\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"recovery_codes\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "recovery_codes",
+          "jsonb"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.totp_enabled_at",
+    "label": "Add column \"totp_enabled_at\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "totp_enabled_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"totp_enabled_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_enabled_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"totp_enabled_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"totp_enabled_at\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"totp_enabled_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"totp_enabled_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_enabled_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"totp_enabled_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"totp_enabled_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_enabled_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.totp_secret",
+    "label": "Add column \"totp_secret\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "totp_secret",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"totp_secret\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_secret"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"totp_secret\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"totp_secret\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"totp_secret\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"totp_secret\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_secret"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"totp_secret\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"totp_secret\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_secret",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attachments.attachments_request_id_idx_0aa129e0",
+    "label": "Create index \"attachments_request_id_idx_0aa129e0\" on \"attachments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attachments_request_id_idx_0aa129e0",
+        "table": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attachments_request_id_idx_0aa129e0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attachments_request_id_idx_0aa129e0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attachments_request_id_idx_0aa129e0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attachments_request_id_idx_0aa129e0\"",
+        "sql": "CREATE INDEX \"attachments_request_id_idx_0aa129e0\" ON \"public\".\"attachments\" (\"request_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attachments_request_id_idx_0aa129e0\" exists on \"attachments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attachments_request_id_idx_0aa129e0\"",
+          "i",
+          "I",
+          "\"public\".\"attachments\"",
+          "btree",
+          "[\"request_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.mail_jobs.mail_jobs_status_run_after_idx_e8b86bbc",
+    "label": "Create index \"mail_jobs_status_run_after_idx_e8b86bbc\" on \"mail_jobs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "mail_jobs_status_run_after_idx_e8b86bbc",
+        "table": "mail_jobs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"mail_jobs_status_run_after_idx_e8b86bbc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mail_jobs_status_run_after_idx_e8b86bbc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"mail_jobs_status_run_after_idx_e8b86bbc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"mail_jobs_status_run_after_idx_e8b86bbc\"",
+        "sql": "CREATE INDEX \"mail_jobs_status_run_after_idx_e8b86bbc\" ON \"public\".\"mail_jobs\" (\"status\", \"run_after\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"mail_jobs_status_run_after_idx_e8b86bbc\" exists on \"mail_jobs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"mail_jobs_status_run_after_idx_e8b86bbc\"",
+          "i",
+          "I",
+          "\"public\".\"mail_jobs\"",
+          "btree",
+          "[\"status\",\"run_after\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.attachments.attachments_request_id_fkey",
+    "label": "Add foreign key \"attachments_request_id_fkey\" on \"attachments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "attachments_request_id_fkey",
+        "table": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"attachments_request_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "attachments_request_id_fkey",
+          "public",
+          "\"public\".\"attachments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"attachments_request_id_fkey\" on \"attachments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"attachments_request_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"attachments\"\nADD CONSTRAINT \"attachments_request_id_fkey\"\nFOREIGN KEY (\"request_id\")\nREFERENCES \"public\".\"requests\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"attachments_request_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "attachments_request_id_fkey",
+          "public",
+          "\"public\".\"attachments\"",
+          "f",
+          "[\"request_id\"]",
+          "\"public\".\"requests\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "check.users.cgpa_range",
+    "label": "CGPA between 0 and 10",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "cgpa range",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD CONSTRAINT users_cgpa_range CHECK (\"cgpa_x100\" BETWEEN 0 AND 1000)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "constraint exists",
+        "sql": "SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'users_cgpa_range'"
+      }
+    ]
+  }
+]

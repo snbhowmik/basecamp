@@ -1,0 +1,258 @@
+[
+  {
+    "id": "column.public.request_categories.files_days_approved",
+    "label": "Add column \"files_days_approved\" to \"request_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "files_days_approved",
+        "table": "request_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"files_days_approved\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_approved"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"files_days_approved\" on \"request_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"files_days_approved\"",
+        "sql": "ALTER TABLE \"public\".\"request_categories\" ADD COLUMN \"files_days_approved\" int4 DEFAULT 7"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"files_days_approved\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_approved"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"files_days_approved\" on \"request_categories\""
+        }
+      },
+      {
+        "description": "verify column \"files_days_approved\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_approved",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.request_categories.files_days_declined",
+    "label": "Add column \"files_days_declined\" to \"request_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "files_days_declined",
+        "table": "request_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"files_days_declined\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_declined"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"files_days_declined\" on \"request_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"files_days_declined\"",
+        "sql": "ALTER TABLE \"public\".\"request_categories\" ADD COLUMN \"files_days_declined\" int4 DEFAULT 3 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"files_days_declined\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_declined"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"files_days_declined\" on \"request_categories\""
+        }
+      },
+      {
+        "description": "verify column \"files_days_declined\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_declined",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"files_days_declined\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "files_days_declined",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.users.totp_last_step",
+    "label": "Add column \"totp_last_step\" to \"users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "totp_last_step",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"totp_last_step\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_last_step"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"totp_last_step\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"totp_last_step\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"totp_last_step\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"totp_last_step\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_last_step"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"totp_last_step\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"totp_last_step\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "totp_last_step",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.request_categories.keep_files_to_days",
+    "label": "Types that kept files keep them for good",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "copy keep_files",
+        "sql": "UPDATE \"public\".\"request_categories\" SET \"files_days_approved\" = NULL, \"files_days_declined\" = 7 WHERE \"keep_files\""
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropColumn.request_categories.keep_files",
+    "label": "Drop column \"keep_files\" from \"request_categories\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keep_files",
+        "table": "request_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keep_files\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "keep_files"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keep_files\" on \"request_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"keep_files\"",
+        "sql": "ALTER TABLE \"public\".\"request_categories\" DROP COLUMN \"keep_files\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keep_files\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "request_categories",
+          "keep_files"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"keep_files\" on \"request_categories\""
+        }
+      }
+    ]
+  }
+]

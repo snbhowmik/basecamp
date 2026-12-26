@@ -1,0 +1,25 @@
+# Local development: Postgres, plus Mailpit to catch outgoing mail (http://127.0.0.1:8025).
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: basecamp
+      POSTGRES_USER: basecamp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    ports:
+      - '127.0.0.1:${DB_PORT:-5435}:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U basecamp']
+      interval: 3s
+      retries: 20
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  db_data:

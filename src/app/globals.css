@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Type and components follow the eGovernance portal; colours are BaseCamp's own (SRM blue and seal gold). */
+@theme inline {
+  --font-sans: var(--font-google-sans), Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-manrope), Helvetica, Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--card);
+  --color-primary-deep: var(--primary-deep);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+  --color-gold: var(--gold);
+  --color-gold-wash: var(--gold-wash);
+  --color-gold-ink: var(--gold-ink);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-wait: var(--wait);
+  --color-wait-wash: var(--wait-wash);
+  --color-bad: var(--destructive);
+  --color-bad-wash: var(--bad-wash);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.375rem;
+}
+
+:root {
+  --background: #faf9f6;
+  --foreground: #16161a;
+  --card: #ffffff;
+  --primary: #154494;
+  --primary-deep: #0f3370;
+  --on-primary: #ccd6ea;
+  --muted: #f2f1ed;
+  --muted-foreground: #5d5f68;
+  --accent: #eef2fa;
+  --destructive: #a3271c;
+  --bad-wash: #fbefee;
+  --border: #e2e0da;
+  --input: #a9a7a0;
+  --gold: #c89d00;
+  --gold-wash: #fdf8e7;
+  --gold-ink: #6f5700;
+  --ok: #1c6b47;
+  --ok-wash: #eef6f1;
+  --wait: #8a5a00;
+  --wait-wash: #fdf6e9;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+    scrollbar-color: var(--input) var(--muted);
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    caret-color: var(--primary);
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h1 {
+    @apply text-[1.5rem] leading-tight font-bold md:text-[1.75rem];
+  }
+  h2 {
+    @apply text-[1.1875rem] leading-snug font-bold;
+  }
+  h3 {
+    @apply text-base font-bold;
+  }
+  th {
+    @apply text-left font-semibold text-muted-foreground;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring-on, var(--primary));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--card);
+  }
+}
+
+@utility figures {
+  @apply font-heading font-bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+@utility text-link {
+  @apply font-semibold text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

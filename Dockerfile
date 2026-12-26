@@ -10,7 +10,7 @@ FROM deps AS tools
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # placeholder: pages load the db module while building but never query it
-RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm run build
+RUN mkdir -p public && DATABASE_URL=postgresql://build:build@localhost:5432/build npm run build
 
 FROM node:24-slim AS app
 WORKDIR /app

@@ -23,14 +23,15 @@ function readUnit(data: FormData) {
   if (!(ORG_KINDS as string[]).includes(kind)) return { error: "Choose a kind." } as const;
   if (!name || !code) return { error: "Enter a name and a short code." } as const;
   if (!/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code)) return { error: "Codes use letters, digits, - and _, up to 32." } as const;
+  const startYear = intOrNull(str(data, "startYear"));
   const endYear = intOrNull(str(data, "endYear"));
   const regNoPrefix = str(data, "regNoPrefix").toUpperCase() || null;
   if (regNoPrefix && !/^RA\d{2,12}$/.test(regNoPrefix)) return { error: "A register number prefix looks like RA2411030050." } as const;
-  if (kind === "BATCH" && !endYear) return { error: "A batch needs its graduating year, like 2028." } as const;
+  if (kind === "BATCH" && (!startYear || !endYear || endYear <= startYear)) return { error: "A batch needs its starting and graduating years, like 2024 and 2028." } as const;
   const ranges = kind === "SECTION" ? parseRanges(str(data, "regNoRanges")) : [];
   if (typeof ranges === "string") return { error: ranges } as const;
   const regNoRanges = ranges.length ? ranges.map((r) => (r.from === r.to ? r.from : `${r.from}-${r.to}`)).join(", ") : null;
-  return { ranges, unit: { kind: kind as never, name, code, startYear: null, endYear: kind === "BATCH" ? endYear : null, regNoPrefix: kind === "BATCH" ? regNoPrefix : null, regNoRanges } } as const;
+  return { ranges, unit: { kind: kind as never, name, code, startYear: kind === "BATCH" ? startYear : null, endYear: kind === "BATCH" ? endYear : null, regNoPrefix: kind === "BATCH" ? regNoPrefix : null, regNoRanges } } as const;
 }
 
 /** A section's ranges may not overlap a sibling's; after saving, the batch's students are re-placed. */

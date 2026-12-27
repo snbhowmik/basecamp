@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { ActionForm, Field, type FormState } from "@/components/app/form";
 import { KIND_LABEL, ORG_KINDS } from "@/lib/org";
 
-type Unit = { kind: string; name: string; code: string; endYear: number | null; regNoPrefix: string | null; regNoRanges: string | null; isActive: boolean };
+type Unit = { kind: string; name: string; code: string; startYear: number | null; endYear: number | null; regNoPrefix: string | null; regNoRanges: string | null; isActive: boolean };
 
 export function UnitForm({ label, title, action, unit, defaultKind, primary }: {
   label: string; title: string; action: (s: FormState, d: FormData) => Promise<FormState>; unit?: Unit; defaultKind?: string; primary?: boolean;
@@ -40,7 +40,10 @@ export function UnitForm({ label, title, action, unit, defaultKind, primary }: {
             )}
             {kind === "BATCH" && (
               <>
-                <Field label="Graduating year" htmlFor="endYear" hint="The batch is named after this, e.g. Batch of 2028."><Input id="endYear" name="endYear" inputMode="numeric" defaultValue={unit?.endYear ?? ""} className="h-11" /></Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Starting year" htmlFor="startYear"><Input id="startYear" name="startYear" inputMode="numeric" defaultValue={unit?.startYear ?? ""} className="h-11" /></Field>
+                  <Field label="Graduating year" htmlFor="endYear" hint="The batch is named after this."><Input id="endYear" name="endYear" inputMode="numeric" defaultValue={unit?.endYear ?? ""} className="h-11" /></Field>
+                </div>
                 <Field label="Register number prefix" htmlFor="regNoPrefix" hint="Students registering into this batch must have a number starting with this, e.g. RA2411030050. Leave empty to accept any.">
                   <Input id="regNoPrefix" name="regNoPrefix" defaultValue={unit?.regNoPrefix ?? ""} className="h-11 uppercase" />
                 </Field>

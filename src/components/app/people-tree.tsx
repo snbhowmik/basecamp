@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
-import { allUnits, buildTree, KIND_LABEL, unitDisplay, type TreeNode } from "@/lib/org";
+import { allUnits, batchYears, buildTree, KIND_LABEL, unitDisplay, type TreeNode } from "@/lib/org";
 import { Badge } from "@/components/app/bits";
 
 type Person = { id: string; name: string; designation: string | null; regNo: string | null; fetId: string | null; username: string | null; status: string; isSuperAdmin: boolean };
@@ -13,13 +14,21 @@ export async function PeopleTree({ base, profileBase, unitId: raw }: { base: str
   const orm = db.orm.public;
   const unitId = raw && /^[0-9a-f-]{36}$/i.test(raw) ? raw : undefined; // from the URL: anything else would make Postgres throw
   const cols = ["id", "name", "designation", "regNo", "fetId", "username", "status", "isSuperAdmin", "orgUnitId"] as const;
-  const [units, staff, studentUnits, students] = await Promise.all([
+  const now = new Date();
+  // shortcut: the mentor role is found by its name, as on the Org structure page
+  const mentorRole = await orm.Role.where({ name: "Mentor" }).select("id").first();
+  const [units, staff, studentUnits, students, mentorRows] = await Promise.all([
     allUnits(orm),
     orm.User.where({ kind: "STAFF" }).select(...cols).orderBy((u) => u.name.asc()).all(),
     // shortcut: one column per student to count them; move to a per-unit count query past ~100k students
     orm.User.where({ kind: "STUDENT" }).select("orgUnitId").all(),
     unitId ? orm.User.where({ kind: "STUDENT", orgUnitId: unitId }).select(...cols).orderBy((u) => u.name.asc()).all() : Promise.resolve([]),
+    mentorRole
+      ? orm.RoleAssignment.where((a) => and(a.roleId.eq(mentorRole.id), a.validFrom.lte(now), or(a.validUntil.isNull(), a.validUntil.gt(now)))).include("user").all()
+      : Promise.resolve([]),
   ]);
+  const mentorsOf = new Map<string, { id: string; name: string }[]>();
+  for (const m of mentorRows) if (m.orgUnitId && m.user) mentorsOf.set(m.orgUnitId, [...(mentorsOf.get(m.orgUnitId) ?? []), { id: m.user.id, name: m.user.name }]);
 
   const staffIn = new Map<string, Person[]>();
   for (const p of staff) if (p.orgUnitId) staffIn.set(p.orgUnitId, [...(staffIn.get(p.orgUnitId) ?? []), p]);
@@ -45,6 +54,7 @@ export async function PeopleTree({ base, profileBase, unitId: raw }: { base: str
     const count = total(n);
     const here = staffIn.get(n.id) ?? [];
     const studentCount = studentsIn.get(n.id) ?? 0;
+    const mentors = mentorsOf.get(n.id) ?? [];
     return (
       <li key={n.id}>
         <details open={n.depth < 2 || onPath(n)}>
@@ -54,10 +64,17 @@ export async function PeopleTree({ base, profileBase, unitId: raw }: { base: str
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-semibold">{unitDisplay(n)}</span>
               <span className="text-xs text-muted-foreground uppercase">{KIND_LABEL[n.kind]}</span>
+              {n.kind === "BATCH" && batchYears(n) && <span className="text-sm text-muted-foreground">{batchYears(n)}</span>}
               <span className="text-sm text-muted-foreground">{count === 1 ? "1 person" : `${count} people`}</span>
             </span>
           </summary>
           <div className="ml-3 border-l pl-4">
+            {n.kind === "SECTION" && (
+              <p className="py-1 text-sm">
+                <span className="text-muted-foreground">Mentor: </span>
+                {mentors.length ? mentors.map((m, i) => <span key={m.id}>{i > 0 && ", "}<Link className="text-link" href={`${profileBase}/${m.id}`}>{m.name}</Link></span>) : <span className="text-muted-foreground">none yet</span>}
+              </p>
+            )}
             {here.length > 0 && <ul aria-label={`Staff in ${n.name}`}>{here.map(person)}</ul>}
             {studentCount > 0 && (picked?.id === n.id
               ? <ul aria-label={`Students in ${unitDisplay(n)}`}>{students.map(person)}</ul>

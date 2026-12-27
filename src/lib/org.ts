@@ -54,6 +54,9 @@ export function unitDisplay(unit: { kind: string; name: string } | null | undefi
   if (unit.kind === "BATCH") return `Batch of ${unit.name}${parent ? `, ${parent.name}` : ""}`;
   return unit.name;
 }
+/** "2023–2027" for a batch with both years. */
+export const batchYears = (u: { startYear: number | null; endYear: number | null }) => (u.startYear && u.endYear ? `${u.startYear}–${u.endYear}` : null);
+
 export const unitDisplayById = (units: Map<string, Unit>, id: string | null | undefined) => {
   const u = id ? units.get(id) : null;
   return unitDisplay(u, u?.parentId ? units.get(u.parentId) : null);

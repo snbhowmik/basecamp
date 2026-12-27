@@ -5,7 +5,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { assignRoleAction, endAssignmentAction } from "../roles/actions";
 import { Lost } from "@/components/app/lost";
 import { can, requireViewer } from "@/lib/auth";
-import { allUnits, ancestorIds, buildTree, KIND_LABEL, type TreeNode } from "@/lib/org";
+import { allUnits, ancestorIds, batchYears, buildTree, KIND_LABEL, type TreeNode } from "@/lib/org";
 import { Badge, Empty, PageHeader } from "@/components/app/bits";
 import { UnitForm } from "./unit-form";
 import { createUnitAction, updateUnitAction } from "./actions";
@@ -35,7 +35,8 @@ export default async function OrgPage() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b py-2.5" style={{ paddingLeft: `${node.depth * 1.5}rem` }}>
           <span className={node.isActive ? "font-semibold" : "font-semibold text-muted-foreground line-through"}>{node.name}</span>
           <Badge tone={node.kind === "BATCH" || node.kind === "SECTION" ? "gold" : "info"}>{KIND_LABEL[node.kind]}</Badge>
-          <span className="text-sm text-muted-foreground">{node.code}</span>
+          {/* a batch's code is its name, so show its years instead */}
+          <span className="text-sm text-muted-foreground">{node.kind === "BATCH" ? batchYears(node) ?? node.code : node.code}</span>
           {node.kind === "BATCH" && node.regNoPrefix && <span className="text-sm text-muted-foreground">reg no {node.regNoPrefix}…</span>}
           {node.kind === "SECTION" && <span className="text-sm text-muted-foreground">{node.regNoRanges ?? "no register numbers yet"}</span>}
           {count.get(node.id) ? <span className="text-sm text-muted-foreground">{count.get(node.id)} people</span> : null}

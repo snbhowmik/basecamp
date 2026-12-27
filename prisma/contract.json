@@ -1017,6 +1017,13 @@
                   "kind": "scalar"
                 }
               },
+              "regNoRanges": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "startYear": {
                 "nullable": true,
                 "type": {
@@ -1119,6 +1126,9 @@
                 },
                 "regNoPrefix": {
                   "column": "reg_no_prefix"
+                },
+                "regNoRanges": {
+                  "column": "reg_no_ranges"
                 },
                 "startYear": {
                   "column": "start_year"
@@ -3403,6 +3413,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "reg_no_ranges": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "start_year": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -5030,7 +5045,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6b643320882528b31f0bab06f446b07244bbf3e3b0cf4bafb03ca65d208df8d3"
+    "storageHash": "27b45a18389a920a76a9964b16035972fc4ce2796b3bffbb626f42525f60c19e"
   },
   "execution": {
     "executionHash": "bbb9493a19fd8033561e328270cea0b28ed34f43c55abc0957472037f7063b56",

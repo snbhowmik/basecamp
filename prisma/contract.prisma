@@ -98,6 +98,8 @@ model OrgUnit {
   endYear     Int?      @map("end_year")
   /// batches only: every register number in the batch starts with this, e.g. RA2411030050
   regNoPrefix String?   @map("reg_no_prefix")
+  /// sections only: which students belong, printer style, e.g. "RA2411030050001-RA2411030050060, RA2411030050075"
+  regNoRanges String?   @map("reg_no_ranges")
   isActive    Boolean   @default(true) @map("is_active")
   createdAt   DateTime  @default(now()) @map("created_at")
   members     User[]

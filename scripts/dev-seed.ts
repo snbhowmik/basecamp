@@ -35,7 +35,7 @@ for (const [schoolName, byCode] of Object.entries(schools)) {
     depts[code] = dept;
     const prog = await unit(dept, "PROGRAMME", `B.Tech ${name}`, `BTECH-${code}`);
     for (const start of [2023, 2024, 2025, 2026]) {
-      const b = await unit(prog, "BATCH", String(start + 4), String(start + 4), { startYear: start, endYear: start + 4, regNoPrefix: regCode ? `RA${String(start).slice(2)}${regCode}0` : null });
+      const b = await unit(prog, "BATCH", String(start + 4), String(start + 4), { endYear: start + 4, regNoPrefix: regCode ? `RA${String(start).slice(2)}${regCode}0` : null });
       batches[`${code}-${start}`] = b;
     }
   }

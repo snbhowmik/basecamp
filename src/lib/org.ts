@@ -1,6 +1,6 @@
 import type { Orm } from "./db";
 
-export type Unit = { id: string; parentId: string | null; kind: string; name: string; code: string; path: string; isActive: boolean; startYear: number | null; endYear: number | null; regNoPrefix: string | null };
+export type Unit = { id: string; parentId: string | null; kind: string; name: string; code: string; path: string; isActive: boolean; startYear: number | null; endYear: number | null; regNoPrefix: string | null; regNoRanges: string | null };
 export type TreeNode = Unit & { children: TreeNode[]; depth: number };
 
 export const KIND_LABEL: Record<string, string> = {

@@ -87,7 +87,7 @@ for (const code of BTECH) {
   if (!dept) continue;
   const name = (await orm.OrgUnit.where({ id: dept.id }).first())!.name.replace(/^Department of /, "");
   const prog = await unit(dept, "PROGRAMME", `B.Tech ${name}`, `BTECH-${code}`);
-  for (const grad of GRADUATING) await unit(prog, "BATCH", String(grad), String(grad), { startYear: grad - 4, endYear: grad });
+  for (const grad of GRADUATING) await unit(prog, "BATCH", String(grad), String(grad), { endYear: grad });
 }
 
 // roles from the templates, then the settings that point at them

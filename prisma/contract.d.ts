@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6b643320882528b31f0bab06f446b07244bbf3e3b0cf4bafb03ca65d208df8d3'>;
+  StorageHashBase<'27b45a18389a920a76a9964b16035972fc4ce2796b3bffbb626f42525f60c19e'>;
 export type ExecutionHash =
   ExecutionHashBase<'bbb9493a19fd8033561e328270cea0b28ed34f43c55abc0957472037f7063b56'>;
 export type ProfileHash =
@@ -605,6 +605,7 @@ export namespace Models {
     parentId: FieldOutputTypes['public']['OrgUnit']['parentId'];
     path: FieldOutputTypes['public']['OrgUnit']['path'];
     regNoPrefix: FieldOutputTypes['public']['OrgUnit']['regNoPrefix'];
+    regNoRanges: FieldOutputTypes['public']['OrgUnit']['regNoRanges'];
     startYear: FieldOutputTypes['public']['OrgUnit']['startYear'];
     assignments: public_RoleAssignment[];
     children: public_OrgUnit[];
@@ -1313,6 +1314,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly reg_no_prefix: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reg_no_ranges: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -3060,6 +3067,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly regNoRanges: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly startYear: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3123,6 +3134,7 @@ type ContractBase = Omit<
                 readonly parentId: { readonly column: 'parent_id' };
                 readonly path: { readonly column: 'path' };
                 readonly regNoPrefix: { readonly column: 'reg_no_prefix' };
+                readonly regNoRanges: { readonly column: 'reg_no_ranges' };
                 readonly startYear: { readonly column: 'start_year' };
               };
             };

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
+import { sectionFor } from "@/lib/sections";
 import { audit } from "@/lib/audit";
 import { completeTwoFactor, endSession, pendingTwoFactorSession, startSession } from "@/lib/auth";
 import { unseal } from "@/lib/secret";
@@ -179,9 +180,13 @@ export async function verifyRegistrationAction(_: FormState, data: FormData): Pr
     if (await orm.User.where({ email }).first()) return "This account already exists. Sign in.";
     if (await orm.User.where({ regNo: p.regNo }).first()) return "That register number already has an account.";
     await orm.OtpCode.where({ id: taken.otp.id }).updateFirst({ consumedAt: new Date() });
-    const user = await orm.User.create({ name: p.name, email, username: p.username, kind: "STUDENT", regNo: p.regNo, orgUnitId: p.unitId, passwordHash: p.passwordHash });
-    const assignment = await orm.RoleAssignment.create({ userId: user.id, roleId: settings.studentRoleId, orgUnitId: p.unitId });
-    await audit(orm, { actorId: user.id, action: "auth.registered", entityType: "user", entityId: user.id, detail: { regNo: p.regNo, unitId: p.unitId, assignmentId: assignment.id } });
+    // the section whose register-number ranges hold this student wins over what they picked
+    const picked = await orm.OrgUnit.where({ id: p.unitId }).select("id", "kind", "parentId").first();
+    const batchId = picked?.kind === "SECTION" ? picked.parentId : picked?.id;
+    const unitId = (batchId && (await sectionFor(orm, batchId, p.regNo))) || p.unitId;
+    const user = await orm.User.create({ name: p.name, email, username: p.username, kind: "STUDENT", regNo: p.regNo, orgUnitId: unitId, passwordHash: p.passwordHash });
+    const assignment = await orm.RoleAssignment.create({ userId: user.id, roleId: settings.studentRoleId, orgUnitId: unitId });
+    await audit(orm, { actorId: user.id, action: "auth.registered", entityType: "user", entityId: user.id, detail: { regNo: p.regNo, unitId, picked: p.unitId, assignmentId: assignment.id } });
     await startSession(orm, user.id);
     return null;
   });

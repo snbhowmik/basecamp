@@ -109,6 +109,7 @@ export async function assignRoleAction(_: FormState, data: FormData): Promise<Fo
     await audit(orm, { actorId: viewer.user.id, actedAsId: viewer.acting?.id, action: "role.assigned", entityType: "role_assignment", entityId: a.id, detail: { userId: user.id, role: role.name, unit: unit.name, validUntil } });
     revalidatePath("/framework/roles/" + roleId);
     revalidatePath("/framework/users/" + user.id);
+    revalidatePath("/framework/org");
     return { ok: `${user.name} is now ${role.name}, ${unit.name}.` };
   });
 }
@@ -127,6 +128,7 @@ export async function endAssignmentAction(assignmentId: string, _state: FormStat
     await audit(orm, { actorId: viewer.user.id, actedAsId: viewer.acting?.id, action: "role.unassigned", entityType: "role_assignment", entityId: assignmentId, detail: { userId: a.userId, role: a.role.name } });
     revalidatePath("/framework/roles/" + a.roleId);
     revalidatePath("/framework/users/" + a.userId);
+    revalidatePath("/framework/org");
     return { ok: "Ended." };
   });
 }

@@ -6,8 +6,6 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Field } from "@/components/app/form";
 import { studentImportAction } from "./actions";
 
-const TEMPLATE = "reg_no,name,username,section\r\n";
-
 export function ImportForm({ batches }: { batches: { id: string; label: string }[] }) {
   const [state, run, pending] = useActionState(studentImportAction, undefined);
   const form = useRef<HTMLFormElement>(null);
@@ -41,7 +39,7 @@ export function ImportForm({ batches }: { batches: { id: string; label: string }
           <label className="flex items-center gap-2"><input type="radio" name="mode" value="create" defaultChecked className="size-4" /> Add new students</label>
           <label className="flex items-center gap-2"><input type="radio" name="mode" value="update" className="size-4" /> Update existing students, matched by register number</label>
         </fieldset>
-        <Field label="CSV file" htmlFor="file" hint={<>Columns: reg_no, name, username, and optionally section. <a className="text-link" href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`} download="students-template.csv">Download the template</a>.</>}>
+        <Field label="CSV file" htmlFor="file" hint={<>Columns: reg_no, name, username, and optionally section. <a className="text-link" href="/templates/students-template.csv" download="students-template.csv">Download the template</a>.</>}>
           <input id="file" name="file" type="file" accept=".csv,text/csv" required className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-muted file:px-3 file:py-2" />
         </Field>
         <div className="flex flex-wrap items-center gap-3">

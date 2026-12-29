@@ -3,6 +3,25 @@ import { normaliseRegNo, regNoProblem, srmEmail, srmUsernameOf, usernameProblem 
 import { inRanges, parseRanges, type Range } from "./sections";
 
 export const MAX_ROWS = 2000;
+export const MAX_BYTES = 900_000; // under Next's 1 MB server-action body limit
+
+/**
+ * The upload must really be CSV text, whatever its name says: not a renamed Excel file, not binary, valid UTF-8.
+ * Returns the text, or a message saying what's wrong.
+ */
+export function readCsvFile(name: string, bytes: Uint8Array): { text: string } | { error: string } {
+  if (!bytes.length) return { error: "The file is empty." };
+  if (bytes.length > MAX_BYTES) return { error: `That file is too big; split it into files of up to ${MAX_ROWS} students.` };
+  if (!/\.csv$/i.test(name)) return { error: "Save the sheet as CSV (comma separated) and choose that file." };
+  // xlsx and other Office files are zip archives (PK..), old .xls starts D0 CF 11 E0
+  if ((bytes[0] === 0x50 && bytes[1] === 0x4b) || (bytes[0] === 0xd0 && bytes[1] === 0xcf)) return { error: "That's an Excel file renamed to .csv. In Excel use Save As → CSV UTF-8, then choose the new file." };
+  if (bytes.includes(0)) return { error: "That file isn't text. Save the sheet as CSV UTF-8." };
+  try {
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { error: "That file isn't saved as UTF-8. In Excel use Save As → CSV UTF-8." };
+  }
+}
 export const COLUMNS = ["reg_no", "name", "username", "section"] as const;
 const REQUIRED = ["reg_no", "name", "username"];
 

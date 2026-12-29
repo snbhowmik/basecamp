@@ -5,11 +5,9 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { can, requireViewer } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
-import { checkStudents, MAX_ROWS, writeStudents, type Mode, type Problem } from "@/lib/student-import";
+import { checkStudents, readCsvFile, writeStudents, type Mode, type Problem } from "@/lib/student-import";
 
 export type ImportState = { error?: string; ok?: string; checked?: { create: number; update: number; problems: Problem[]; mode: Mode } } | undefined;
-
-const MAX_BYTES = 900_000; // under Next's 1 MB server-action body limit
 
 /** Check the file and, when asked and nothing is wrong, import it. Both paths run every check again on the server. */
 export async function studentImportAction(_: ImportState, data: FormData): Promise<ImportState> {
@@ -19,9 +17,9 @@ export async function studentImportAction(_: ImportState, data: FormData): Promi
   const mode: Mode = data.get("mode") === "update" ? "update" : "create";
   const run = data.get("intent") === "import";
   if (!(file instanceof File) || !file.size) return { error: "Choose a CSV file." };
-  if (file.size > MAX_BYTES) return { error: `That file is too big; split it into files of up to ${MAX_ROWS} students.` };
-  if (!/\.csv$/i.test(file.name)) return { error: "Save the sheet as CSV (comma separated) and choose that file." };
-  const text = await file.text();
+  const read = readCsvFile(file.name, new Uint8Array(await file.arrayBuffer()));
+  if ("error" in read) return { error: read.error };
+  const { text } = read;
 
   return db.transaction(async (tx) => {
     const orm = tx.orm.public;

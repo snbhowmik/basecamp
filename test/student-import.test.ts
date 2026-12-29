@@ -3,13 +3,32 @@ import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { db } from "../src/lib/db";
-import { checkStudents, parseCsv, writeStudents } from "../src/lib/student-import";
+import { readFileSync } from "node:fs";
+import { checkStudents, COLUMNS, MAX_BYTES, parseCsv, readCsvFile, writeStudents } from "../src/lib/student-import";
 
 after(() => db.close());
 const undo = new Error("undo");
 
 test("CSV: quotes, doubled quotes, CRLF, BOM and blank lines", () => {
   assert.deepEqual(parseCsv('\uFEFFa,b\r\n"x, y","say ""hi"""\r\n\r\n1,2'), [["a", "b"], ["x, y", 'say "hi"'], ["1", "2"]]);
+});
+
+test("the upload must really be UTF-8 CSV text, whatever its name", () => {
+  const enc = (t: string) => new TextEncoder().encode(t);
+  assert.deepEqual(readCsvFile("a.csv", enc("reg_no,name\n")), { text: "reg_no,name\n" });
+  assert.deepEqual(readCsvFile("A.CSV", enc("x")), { text: "x" });
+  assert.ok("error" in readCsvFile("a.xlsx", enc("reg_no")));
+  assert.ok("error" in readCsvFile("a.csv", new Uint8Array()));
+  assert.ok("error" in readCsvFile("a.csv", new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14]))); // xlsx renamed
+  assert.ok("error" in readCsvFile("a.csv", new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]))); // old .xls
+  assert.ok("error" in readCsvFile("a.csv", new Uint8Array([0x61, 0x00, 0x62]))); // binary
+  assert.ok("error" in readCsvFile("a.csv", new Uint8Array([0x61, 0xff, 0xfe, 0x62]))); // not UTF-8
+  assert.ok("error" in readCsvFile("a.csv", new Uint8Array(MAX_BYTES + 1).fill(0x61)));
+});
+
+test("the downloadable template is a .csv with exactly the import columns", () => {
+  const rows = parseCsv(readFileSync(new URL("../public/templates/students-template.csv", import.meta.url), "utf8"));
+  assert.deepEqual(rows, [[...COLUMNS]]);
 });
 
 test("every row is checked before anything is written, then students land in their section", () =>

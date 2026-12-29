@@ -13,6 +13,7 @@ export const MODULES = {
           profile: "See full profiles: CGPA, achievements, every request",
           cgpa: "Record and verify CGPA, open CGPA windows",
           invite: "Invite staff",
+          import: "Add and update students from a spreadsheet",
           manage: "Edit details, disable accounts, reset two-factor",
         },
       },
@@ -58,21 +59,21 @@ export const isPermission = (p: string): p is Permission => (ALL_PERMISSIONS as 
 /** Starting points for new roles. The admin copies one and adjusts it; nothing is created until they do. */
 export const ROLE_TEMPLATES: { name: string; description: string; permissions: Permission[] }[] = [
   { name: "Student", description: "Files their own requests", permissions: ["requests.request.create"] },
-  { name: "Faculty", description: "Files requests and looks people up", permissions: ["requests.request.create", "core.people.view"] },
+  { name: "Faculty", description: "Files requests and looks people up", permissions: ["requests.request.create", "core.people.view", "core.people.import"] },
   {
     name: "Mentor",
     description: "Looks after one section",
-    permissions: ["requests.request.create", "requests.request.view", "core.people.view", "core.people.profile", "core.people.cgpa"],
+    permissions: ["requests.request.create", "requests.request.view", "core.people.view", "core.people.profile", "core.people.cgpa", "core.people.import"],
   },
   {
     name: "HOD",
     description: "Runs a department",
-    permissions: ["requests.request.create", "requests.request.view", "requests.request.manage", "core.people.view", "core.people.profile", "core.people.cgpa", "core.people.invite", "core.roles.view", "core.roles.assign", "core.org.view"],
+    permissions: ["requests.request.create", "requests.request.view", "requests.request.manage", "core.people.view", "core.people.profile", "core.people.cgpa", "core.people.invite", "core.people.import", "core.roles.view", "core.roles.assign", "core.org.view"],
   },
   {
     name: "Dean",
     description: "Oversees a school or the whole campus",
-    permissions: ["requests.request.view", "requests.request.manage", "core.people.view", "core.people.profile", "core.people.invite", "core.roles.view", "core.roles.assign", "core.org.view", "core.audit.view"],
+    permissions: ["requests.request.view", "requests.request.manage", "core.people.view", "core.people.profile", "core.people.invite", "core.people.import", "core.roles.view", "core.roles.assign", "core.org.view", "core.audit.view"],
   },
   {
     name: "Campus life coordinator",

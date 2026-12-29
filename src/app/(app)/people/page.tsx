@@ -19,7 +19,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const units = q ? unitMap(await allUnits(db.orm.public)) : new Map();
   return (
     <>
-      <PageHeader title="People" lead="Everyone by school, department, programme and batch. Search by register number, FET ID, username or name." />
+      <PageHeader title="People" lead="Everyone by school, department, programme and batch. Search by register number, FET ID, username or name."
+        actions={can(viewer, "core.people.import") ? <Link href="/people/import" className="inline-flex h-10 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/80">Import students</Link> : null} />
       <form className="mb-4 flex max-w-xl gap-2" role="search">
         <Input name="q" defaultValue={q} placeholder="RA2411030050042, FET123, ab1234 or a name" aria-label="Search people" className="h-11" />
         <Button type="submit">Search</Button>

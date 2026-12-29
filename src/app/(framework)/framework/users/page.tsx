@@ -19,7 +19,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const units = q ? unitMap(await allUnits(db.orm.public)) : new Map();
   return (
     <>
-      <PageHeader title="Users" lead="Every account, by school, department, programme and batch. Search by register number, FET ID, username or name." actions={can(viewer, "core.people.invite") ? <Link href="/framework/users/invite" className="inline-flex h-10 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/80">Invite staff</Link> : null} />
+      <PageHeader title="Users" lead="Every account, by school, department, programme and batch. Search by register number, FET ID, username or name." actions={<span className="flex gap-2">
+        {can(viewer, "core.people.import") && <Link href="/people/import" className="inline-flex h-10 items-center rounded-lg border px-4 font-semibold hover:bg-muted">Import students</Link>}
+        {can(viewer, "core.people.invite") && <Link href="/framework/users/invite" className="inline-flex h-10 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/80">Invite staff</Link>}
+      </span>} />
       <form className="mb-4 flex max-w-xl gap-2" role="search">
         <Input name="q" defaultValue={q} placeholder="RA2411030050042, FET123, ab1234 or a name" aria-label="Search people" className="h-11" />
         <Button type="submit">Search</Button>

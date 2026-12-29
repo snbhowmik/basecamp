@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ForgotForm } from "./forgot-form";
 import { db } from "@/lib/db";
+import { connection } from "next/server";
 import { getSettings } from "@/lib/settings";
 
 export const metadata = { title: "Reset your password" };
 
 export default async function ForgotPage() {
+  await connection(); // read the setting on each visit, not once at build time
   const { anyStudentCode } = await getSettings(db.orm.public);
   return (
     <>

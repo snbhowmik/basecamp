@@ -11,6 +11,7 @@ export async function saveSettingsAction(_: FormState, data: FormData): Promise<
   const viewer = await requireViewer();
   if (!can(viewer, "core.settings.manage")) return { error: "You can't change settings." };
   const registrationOpen = data.get("registrationOpen") === "on";
+  const anyStudentCode = data.get("anyStudentCode") === "on";
   const studentRoleId = String(data.get("studentRoleId") ?? "") || null;
   return db.transaction(async (tx) => {
     const orm = tx.orm.public;
@@ -19,7 +20,8 @@ export async function saveSettingsAction(_: FormState, data: FormData): Promise<
     const before = await getSettings(orm);
     await setSetting(orm, "registrationOpen", registrationOpen);
     await setSetting(orm, "studentRoleId", studentRoleId);
-    await audit(orm, { actorId: viewer.user.id, actedAsId: viewer.acting?.id, action: "settings.updated", entityType: "settings", detail: { before, after: { registrationOpen, studentRoleId } } });
+    await setSetting(orm, "anyStudentCode", anyStudentCode);
+    await audit(orm, { actorId: viewer.user.id, actedAsId: viewer.acting?.id, action: "settings.updated", entityType: "settings", detail: { before, after: { registrationOpen, studentRoleId, anyStudentCode } } });
     revalidatePath("/framework/settings");
     return { ok: "Saved." };
   });

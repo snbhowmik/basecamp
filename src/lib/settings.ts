@@ -2,8 +2,9 @@ import type { Orm } from "./db";
 
 /** Outgoing mail set in Framework > Email. The password is sealed (src/lib/secret.ts). */
 export type Smtp = { host: string; port: number; secure: boolean; user: string; password: string | null; from: string };
-export type Settings = { registrationOpen: boolean; studentRoleId: string | null; smtp: Smtp | null };
-const DEFAULTS: Settings = { registrationOpen: false, studentRoleId: null, smtp: null };
+/** anyStudentCode: students' email codes accept any six digits, until mail is set up (src/lib/otp.ts) */
+export type Settings = { registrationOpen: boolean; studentRoleId: string | null; smtp: Smtp | null; anyStudentCode: boolean };
+const DEFAULTS: Settings = { registrationOpen: false, studentRoleId: null, smtp: null, anyStudentCode: false };
 
 export async function getSettings(orm: Orm): Promise<Settings> {
   const rows = await orm.Setting.all();

@@ -23,6 +23,10 @@ export default async function SettingsPage() {
         <ActionForm action={saveSettingsAction} submit="Save">
           <p className="text-muted-foreground">Students register themselves with their SRM username (…@{SRM_DOMAIN}), register number and batch, and confirm with a code sent to their SRM email. Batches with a register number prefix reject numbers that don&apos;t match.</p>
           <label className="flex items-center gap-2"><input type="checkbox" name="registrationOpen" defaultChecked={settings.registrationOpen} className="size-4" /> Registration is open</label>
+          <label className="flex items-start gap-2">
+            <input type="checkbox" name="anyStudentCode" defaultChecked={settings.anyStudentCode} className="mt-1 size-4" />
+            <span>Accept any 6-digit email code from students<span className="block text-sm text-muted-foreground">For while outgoing mail isn&apos;t set up. Anyone who knows a student&apos;s username can then set that student&apos;s password. Staff and the administrator always need the real code.</span></span>
+          </label>
           <Field label="Role new students get" htmlFor="studentRoleId" hint="Given over the batch or section they pick.">
             <NativeSelect id="studentRoleId" name="studentRoleId" defaultValue={settings.studentRoleId ?? ""} className="w-full">
               <NativeSelectOption value="">None chosen</NativeSelectOption>

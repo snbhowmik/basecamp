@@ -13,6 +13,7 @@ import { emailProblem, fetIdProblem, normaliseFetId, normaliseRegNo, regNoProble
 import { sendMail } from "@/lib/mail";
 import { hashPassword, newOtp, passwordProblem, sha256, verifyPassword } from "@/lib/password";
 import { getSettings } from "@/lib/settings";
+import { anyCodeApplies, codeAccepted } from "@/lib/otp";
 
 const str = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
 const OTP_MINUTES = 10;
@@ -130,17 +131,18 @@ async function issueCode(email: string, purpose: "REGISTER" | "RESET", payload: 
 }
 
 /** The newest live code for this email, if the given code matches it. Counts wrong tries. */
-async function takeCode(email: string, purpose: "REGISTER" | "RESET", code: string) {
+async function takeCode(email: string, purpose: "REGISTER" | "RESET", code: string, kind: "STUDENT" | "STAFF") {
   const orm = db.orm.public;
+  const anyCode = anyCodeApplies((await getSettings(orm)).anyStudentCode, purpose, kind);
   const otp = await orm.OtpCode.where((o) => and(o.email.eq(email), o.purpose.eq(purpose), o.consumedAt.isNull(), o.expiresAt.gt(new Date())))
     .orderBy((o) => o.createdAt.desc()).first();
   if (!otp) return { error: "That code has expired. Ask for a new one." };
   if (otp.attempts >= 5) return { error: "Too many wrong codes. Ask for a new one." };
-  if (otp.codeHash !== sha256(code)) {
+  if (!codeAccepted(otp.codeHash, code, anyCode)) {
     await orm.OtpCode.where({ id: otp.id }).updateFirst({ attempts: otp.attempts + 1 });
     return { error: "That code isn't right." };
   }
-  return { otp };
+  return { otp, anyCode };
 }
 
 // ---------- student registration ----------
@@ -170,7 +172,7 @@ export async function registerAction(_: FormState, data: FormData): Promise<Form
 
 export async function verifyRegistrationAction(_: FormState, data: FormData): Promise<FormState> {
   const email = str(data, "email").toLowerCase();
-  const taken = await takeCode(email, "REGISTER", str(data, "code"));
+  const taken = await takeCode(email, "REGISTER", str(data, "code"), "STUDENT");
   if ("error" in taken) return { error: taken.error };
   const p = taken.otp.payload as { name: string; username: string; regNo: string; unitId: string; passwordHash: string };
   const result = await db.transaction(async (tx) => {
@@ -186,7 +188,7 @@ export async function verifyRegistrationAction(_: FormState, data: FormData): Pr
     const unitId = (batchId && (await sectionFor(orm, batchId, p.regNo))) || p.unitId;
     const user = await orm.User.create({ name: p.name, email, username: p.username, kind: "STUDENT", regNo: p.regNo, orgUnitId: unitId, passwordHash: p.passwordHash });
     const assignment = await orm.RoleAssignment.create({ userId: user.id, roleId: settings.studentRoleId, orgUnitId: unitId });
-    await audit(orm, { actorId: user.id, action: "auth.registered", entityType: "user", entityId: user.id, detail: { regNo: p.regNo, unitId, picked: p.unitId, assignmentId: assignment.id } });
+    await audit(orm, { actorId: user.id, action: "auth.registered", entityType: "user", entityId: user.id, detail: { regNo: p.regNo, unitId, picked: p.unitId, assignmentId: assignment.id, anyCode: taken.anyCode } });
     await startSession(orm, user.id);
     return null;
   });
@@ -225,7 +227,7 @@ export async function resetAction(_: FormState, data: FormData): Promise<FormSta
   const orm = db.orm.public;
   const user = identifier.includes("@") ? await orm.User.where({ email: identifier }).first() : await orm.User.where({ username: identifier }).first();
   if (!user) return { error: "That code isn't right." };
-  const taken = await takeCode(user.email, "RESET", str(data, "code"));
+  const taken = await takeCode(user.email, "RESET", str(data, "code"), user.kind);
   if ("error" in taken) return { error: taken.error };
   const passwordHash = await hashPassword(password);
   await db.transaction(async (tx) => {
@@ -233,7 +235,7 @@ export async function resetAction(_: FormState, data: FormData): Promise<FormSta
     await o.OtpCode.where({ id: taken.otp.id }).updateFirst({ consumedAt: new Date() });
     await o.User.where({ id: user.id }).updateFirst({ passwordHash });
     await o.Session.where({ userId: user.id }).deleteAll();
-    await audit(o, { actorId: user.id, action: "auth.password_reset", entityType: "user", entityId: user.id });
+    await audit(o, { actorId: user.id, action: "auth.password_reset", entityType: "user", entityId: user.id, detail: { anyCode: taken.anyCode } });
     // email access alone mustn't get past two-factor
     await startSession(o, user.id, { pendingTwoFactor: !!user.totpEnabledAt });
     await sendMail(user.email, "Your BaseCamp password was changed", "Your password was just reset with a code sent to this address, and every other session was signed out.\n\nIf it wasn't you, reset it again now and tell your HOD.", o);
